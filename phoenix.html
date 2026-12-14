@@ -1,0 +1,991 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <title>Phoenix Chess - Winston Riggs</title>
+
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description"
+    content="Play chess against Phoenix, a C++ bitboard chess engine compiled to WebAssembly and running in your browser.">
+  <meta name="author" content="Winston Riggs">
+
+  <link rel="stylesheet" href="styles/styles.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/cm-chessboard@8.15.3/assets/chessboard.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/cm-chessboard@8.15.3/assets/extensions/markers/markers.css">
+  <link rel="stylesheet"
+    href="https://cdn.jsdelivr.net/npm/cm-chessboard@8.15.3/assets/extensions/promotion-dialog/promotion-dialog.css">
+  <link rel="icon" type="image/x-icon" href="assets/images/favicon.ico">
+
+  <style>
+    /* styles.css sets box-sizing on a few selectors only, never globally */
+    .px,
+    .px *,
+    .px *::before,
+    .px *::after {
+      box-sizing: border-box;
+    }
+
+    .px {
+      --bad: #ff6b6b;
+      --sq-light: #dfe9ef;
+      --sq-dark: #6b93aa;
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 24px 16px 80px;
+    }
+
+    .px h1 {
+      font-size: 26px;
+      margin: 0 0 6px;
+      color: var(--text-1);
+    }
+
+    .px h2 {
+      font-size: 13px;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      margin: 0 0 10px;
+      color: var(--text-2);
+    }
+
+    .px .lede {
+      color: var(--text-2);
+      margin: 0 0 24px;
+      font-size: 14px;
+      max-width: 70ch;
+    }
+
+    .px .lede a {
+      color: var(--brand);
+    }
+
+    .px .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (min-width: 860px) {
+      .px .layout {
+        grid-template-columns: minmax(0, 600px) minmax(280px, 1fr);
+        gap: 28px;
+      }
+    }
+
+    .px .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+    }
+
+    .px .panel {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      min-width: 0;
+    }
+
+    /* ---------- board + eval bar ---------- */
+    .px .board-wrap {
+      display: flex;
+      gap: 10px;
+      align-items: stretch;
+    }
+
+    .px .eval-bar {
+      flex: 0 0 14px;
+      position: relative;
+      border-radius: 4px;
+      overflow: hidden;
+      background: #1b1f23;
+      border: 1px solid var(--border);
+    }
+
+    .px .eval-bar .fill {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 50%;
+      background: #eef3f6;
+      transition: height .4s ease;
+    }
+
+    .px .eval-bar.flipped .fill {
+      top: 0;
+      bottom: auto;
+    }
+
+    .px #board {
+      flex: 1;
+      min-width: 0;
+      aspect-ratio: 1;
+      border-radius: 6px;
+      overflow: hidden;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, .45);
+    }
+
+    /* site-tinted board theme for cm-chessboard */
+    .cm-chessboard.phoenix .board .square.white {
+      fill: var(--sq-light);
+    }
+
+    .cm-chessboard.phoenix .board .square.black {
+      fill: var(--sq-dark);
+    }
+
+    .cm-chessboard.phoenix.border-type-none .board .border {
+      stroke: var(--sq-dark);
+      stroke-width: 0;
+      fill: var(--sq-dark);
+    }
+
+    .cm-chessboard.phoenix .coordinates {
+      pointer-events: none;
+      user-select: none;
+    }
+
+    .cm-chessboard.phoenix .coordinates .coordinate {
+      font-size: 7px;
+      font-weight: 700;
+      cursor: default;
+    }
+
+    .cm-chessboard.phoenix .coordinates .coordinate.white {
+      fill: var(--sq-dark);
+    }
+
+    .cm-chessboard.phoenix .coordinates .coordinate.black {
+      fill: var(--sq-light);
+    }
+
+    .cm-chessboard .markers .marker.marker-last {
+      fill: #ffb703;
+      opacity: .38;
+    }
+
+    .cm-chessboard .markers .marker.marker-check {
+      fill: #ff4d4d;
+      opacity: .6;
+    }
+
+    .cm-chessboard.phoenix .markers .marker.marker-frame {
+      stroke: #0f1419;
+      opacity: .55;
+    }
+
+    /* ---------- status ---------- */
+    .px .status {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--text-1);
+      min-height: 28px;
+    }
+
+    .px .status .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--brand);
+      flex: none;
+    }
+
+    .px .status.thinking .dot {
+      background: var(--accent);
+      animation: px-pulse 1s ease-in-out infinite;
+    }
+
+    .px .status.over .dot {
+      background: var(--text-2);
+    }
+
+    .px .status.error .dot {
+      background: var(--bad);
+    }
+
+    @keyframes px-pulse {
+
+      0%,
+      100% {
+        opacity: 1;
+        transform: scale(1);
+      }
+
+      50% {
+        opacity: .35;
+        transform: scale(.75);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+
+      .px .status.thinking .dot,
+      .px .eval-bar .fill {
+        animation: none;
+        transition: none;
+      }
+    }
+
+    .px .engine-line {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .px .stat {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      min-width: 0;
+    }
+
+    .px .stat .k {
+      display: block;
+      font-size: 10.5px;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      color: var(--text-2);
+      font-weight: 700;
+    }
+
+    .px .stat .v {
+      display: block;
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--text-1);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .px .pv {
+      margin: 10px 0 0;
+      font-size: 13px;
+      color: var(--text-2);
+      overflow-wrap: anywhere;
+      min-height: 1.6em;
+    }
+
+    .px .pv b {
+      color: var(--text-1);
+      font-weight: 400;
+    }
+
+    .px .err {
+      color: var(--bad);
+      font-size: 13.5px;
+      margin: 12px 0 0;
+    }
+
+    .px .err code {
+      color: var(--text-1);
+    }
+
+    .px .hidden {
+      display: none;
+    }
+
+    /* ---------- controls ---------- */
+    .px .field+.field {
+      margin-top: 14px;
+    }
+
+    .px .field>.label {
+      display: block;
+      font-size: 13px;
+      color: var(--text-2);
+      margin-bottom: 6px;
+    }
+
+    .px .seg {
+      display: flex;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .px .seg input {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .px .seg label {
+      flex: 1;
+      margin: 0;
+      text-align: center;
+      padding: 9px 0;
+      font-size: 14px;
+      cursor: pointer;
+      background: var(--surface-2);
+      color: var(--text-2);
+    }
+
+    .px .seg label+input+label {
+      border-left: 1px solid var(--border);
+    }
+
+    .px .seg input:checked+label {
+      background: var(--brand-deep);
+      color: var(--bg);
+      font-weight: 700;
+    }
+
+    .px .seg input:focus-visible+label {
+      outline: 2px solid var(--brand);
+      outline-offset: -2px;
+    }
+
+    .px .actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 16px;
+      flex-wrap: wrap;
+    }
+
+    .px button {
+      font: inherit;
+      font-size: 14px;
+      cursor: pointer;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text-1);
+      padding: 9px 14px;
+      flex: 1 1 auto;
+    }
+
+    .px button:hover:not(:disabled) {
+      border-color: var(--brand-deep);
+    }
+
+    .px button:focus-visible {
+      outline: 2px solid var(--brand);
+      outline-offset: 1px;
+    }
+
+    .px button.primary {
+      background: var(--brand-deep);
+      border-color: var(--brand-deep);
+      color: var(--bg);
+      font-weight: 700;
+    }
+
+    .px button:disabled {
+      opacity: .45;
+      cursor: not-allowed;
+    }
+
+    .px button .fa {
+      margin-right: 6px;
+    }
+
+    /* ---------- move list ---------- */
+    .px .moves {
+      display: grid;
+      grid-template-columns: 3.2em 1fr 1fr;
+      font-size: 14px;
+      font-variant-numeric: tabular-nums;
+      max-height: 260px;
+      overflow-y: auto;
+      margin: 0;
+      padding: 0;
+    }
+
+    .px .moves span {
+      padding: 3px 6px;
+      border-radius: 4px;
+    }
+
+    .px .moves .n {
+      color: var(--text-2);
+    }
+
+    .px .moves .last {
+      background: rgba(255, 183, 3, .16);
+      color: var(--accent);
+    }
+
+    .px .moves-empty {
+      color: var(--text-2);
+      font-size: 13.5px;
+      margin: 0;
+    }
+
+    .px .foot {
+      font-size: 12.5px;
+      color: var(--text-2);
+      margin: 0;
+    }
+
+    @media (max-width: 576px) {
+      .px {
+        padding: 20px 16px 64px;
+      }
+
+      .px h1 {
+        font-size: 22px;
+      }
+
+      .px .board-wrap {
+        gap: 6px;
+      }
+
+      .px .eval-bar {
+        flex-basis: 10px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <canvas id="particles-bg" aria-hidden="true"></canvas>
+  <header>
+    <div class="header">
+      <div class="logo">
+        <a href="index.html">
+          <span class="logo_text">> 01010111 01010010</span>
+          <span class="logo_cursor"></span>
+        </a>
+      </div>
+      <input class="nav-toggle" type="checkbox" id="nav-toggle">
+      <label class="nav-burger" for="nav-toggle" aria-label="Menu"></label>
+      <div class="navbar">
+        <a href="codeography.html">Codeography</a>
+        <a href="music.html">Music</a>
+        <a href="legal.html">Legal</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="px">
+      <h1>Phoenix Chess</h1>
+      <p class="lede">Play against Phoenix, my C++ bitboard engine (PVS alpha-beta, quiescence, transposition table,
+        null-move pruning, LMR). It's compiled to WebAssembly and runs entirely in your browser.
+        <a href="https://github.com/wriggs12/Phoenix-Chess-Engine" target="_blank" rel="noopener">Source on
+          GitHub</a>.</p>
+
+      <div class="layout">
+        <div class="board-wrap">
+          <div class="eval-bar" id="eval-bar" role="img" aria-label="Evaluation bar">
+            <div class="fill" id="eval-fill"></div>
+          </div>
+          <div id="board"></div>
+        </div>
+
+        <div class="panel">
+          <section class="card" aria-live="polite">
+            <div class="status" id="status"><span class="dot"></span><span id="status-text">Loading engine…</span>
+            </div>
+            <div class="engine-line">
+              <div class="stat"><span class="k">Eval</span><span class="v" id="s-eval">—</span></div>
+              <div class="stat"><span class="k">Depth</span><span class="v" id="s-depth">—</span></div>
+              <div class="stat"><span class="k">Nodes</span><span class="v" id="s-nodes">—</span></div>
+            </div>
+            <p class="pv" id="s-pv"></p>
+            <p class="err hidden" id="err" role="alert"></p>
+          </section>
+
+          <section class="card">
+            <div class="field">
+              <span class="label" id="side-label">Play as</span>
+              <div class="seg" role="radiogroup" aria-labelledby="side-label">
+                <input type="radio" name="side" id="side-w" value="w" checked>
+                <label for="side-w">White</label>
+                <input type="radio" name="side" id="side-b" value="b">
+                <label for="side-b">Black</label>
+              </div>
+            </div>
+            <div class="field">
+              <span class="label" id="time-label">Phoenix thinks for</span>
+              <div class="seg" role="radiogroup" aria-labelledby="time-label">
+                <input type="radio" name="time" id="t-500" value="500">
+                <label for="t-500">0.5s</label>
+                <input type="radio" name="time" id="t-1000" value="1000" checked>
+                <label for="t-1000">1s</label>
+                <input type="radio" name="time" id="t-3000" value="3000">
+                <label for="t-3000">3s</label>
+                <input type="radio" name="time" id="t-5000" value="5000">
+                <label for="t-5000">5s</label>
+              </div>
+            </div>
+            <div class="actions">
+              <button class="primary" type="button" id="new"><i class="fa fa-refresh" aria-hidden="true"></i>New
+                game</button>
+              <button type="button" id="undo"><i class="fa fa-undo" aria-hidden="true"></i>Undo</button>
+              <button type="button" id="flip"><i class="fa fa-exchange fa-rotate-90" aria-hidden="true"></i>Flip</button>
+            </div>
+          </section>
+
+          <section class="card">
+            <h2>Moves</h2>
+            <p class="moves-empty" id="moves-empty">No moves yet.</p>
+            <div class="moves hidden" id="moves"></div>
+            <div class="actions">
+              <button type="button" id="copy-pgn"><i class="fa fa-clipboard" aria-hidden="true"></i>Copy PGN</button>
+            </div>
+          </section>
+
+          <p class="foot">Single-threaded search. The native build uses Lazy SMP across cores, so it plays stronger
+            than this.</p>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="scripts/particles.js" defer></script>
+  <script type="module">
+    import { Chess } from 'https://cdn.jsdelivr.net/npm/chess.js@1.4.0/dist/esm/chess.js';
+    import {
+      Chessboard, COLOR, INPUT_EVENT_TYPE, BORDER_TYPE, FEN,
+    } from 'https://cdn.jsdelivr.net/npm/cm-chessboard@8.15.3/src/Chessboard.js';
+    import { Markers, MARKER_TYPE } from 'https://cdn.jsdelivr.net/npm/cm-chessboard@8.15.3/src/extensions/markers/Markers.js';
+    import {
+      PromotionDialog, PROMOTION_DIALOG_RESULT_TYPE,
+    } from 'https://cdn.jsdelivr.net/npm/cm-chessboard@8.15.3/src/extensions/promotion-dialog/PromotionDialog.js';
+
+    const $ = id => document.getElementById(id);
+    const MARK_LAST = { class: 'marker-last', slice: 'markerSquare' };
+    const MARK_CHECK = { class: 'marker-check', slice: 'markerCircleFilled' };
+
+    // ------------------------------------------------------------------
+    // Engines. Both expose: ready (Promise), go(fen, ms) -> Promise<uci>,
+    // cancel(), newGame(). `?engine=random` swaps in a random mover so the
+    // UI can be exercised before the WASM build exists.
+    // ------------------------------------------------------------------
+    class CancelledError extends Error { }
+
+    class WorkerEngine {
+      constructor(onInfo) {
+        this.onInfo = onInfo;
+        this.nextId = 1;
+        this.spawn();
+      }
+
+      spawn() {
+        this.pending = null;
+        this.worker = new Worker('scripts/phoenix-worker.js', { type: 'module' });
+        this.ready = new Promise((resolve, reject) => {
+          this.worker.onmessage = ({ data }) => {
+            if (data.type === 'ready') resolve();
+            else if (data.type === 'error') reject(new Error(data.message));
+            else if (data.type === 'info' && this.pending && data.id === this.pending.id) this.onInfo(data);
+            else if (data.type === 'bestmove' && this.pending && data.id === this.pending.id) {
+              const { resolve: done } = this.pending;
+              this.pending = null;
+              done(data.move);
+            }
+          };
+          this.worker.onerror = e => {
+            e.preventDefault();
+            const err = new Error(e.message || 'The engine worker failed to start.');
+            reject(err);
+            if (this.pending) { this.pending.reject(err); this.pending = null; }
+          };
+        });
+        this.ready.catch(() => { });
+      }
+
+      async go(fen, movetime) {
+        await this.ready;
+        return new Promise((resolve, reject) => {
+          const id = this.nextId++;
+          this.pending = { id, resolve, reject };
+          this.worker.postMessage({ type: 'go', id, fen, movetime });
+        });
+      }
+
+      // A blocking WASM search can't be interrupted, so drop the worker and start a fresh one.
+      cancel() {
+        if (!this.pending) return;
+        this.pending.reject(new CancelledError());
+        this.worker.terminate();
+        this.spawn();
+      }
+
+      newGame() {
+        this.worker.postMessage({ type: 'newgame' });
+      }
+    }
+
+    class RandomEngine {
+      constructor() { this.ready = Promise.resolve(); this.timer = null; }
+      go(fen) {
+        return new Promise((resolve, reject) => {
+          this.reject = reject;
+          this.timer = setTimeout(() => {
+            this.timer = null;
+            const moves = new Chess(fen).moves({ verbose: true });
+            const m = moves[Math.floor(Math.random() * moves.length)];
+            resolve(m ? m.from + m.to + (m.promotion || '') : '');
+          }, 350);
+        });
+      }
+      cancel() {
+        if (this.timer) { clearTimeout(this.timer); this.timer = null; this.reject(new CancelledError()); }
+      }
+      newGame() { }
+    }
+
+    // ------------------------------------------------------------------
+    // State
+    // ------------------------------------------------------------------
+    const chess = new Chess();
+    const prefs = loadPrefs();
+    let human = prefs.side;
+    let moveTime = prefs.time;
+    let thinking = false;
+    let engineFailed = false;
+    let searchTurn = 'w';   // side to move in the position being searched
+    let searchFen = FEN.start;
+    let lastScore = null;   // White's point of view: {cp} or {mate}
+
+    const useRandom = new URLSearchParams(location.search).get('engine') === 'random';
+    const engine = useRandom ? new RandomEngine() : new WorkerEngine(onEngineInfo);
+
+    const board = new Chessboard($('board'), {
+      position: FEN.start,
+      orientation: human,
+      assetsUrl: 'https://cdn.jsdelivr.net/npm/cm-chessboard@8.15.3/assets/',
+      style: {
+        cssClass: 'phoenix',
+        borderType: BORDER_TYPE.none,
+        pieces: { file: 'pieces/staunty.svg' },
+        animationDuration: 220,
+      },
+      extensions: [
+        { class: Markers, props: { autoMarkers: MARKER_TYPE.frame } },
+        { class: PromotionDialog },
+      ],
+    });
+
+    $(`side-${human}`).checked = true;
+    const timeInput = document.querySelector(`input[name="time"][value="${moveTime}"]`);
+    if (timeInput) timeInput.checked = true; else moveTime = 1000;
+
+    function loadPrefs() {
+      const fallback = { side: 'w', time: 1000 };
+      try {
+        const p = JSON.parse(localStorage.getItem('phoenix.prefs') || '{}');
+        return {
+          side: p.side === 'b' ? 'b' : 'w',
+          time: [500, 1000, 3000, 5000].includes(p.time) ? p.time : 1000,
+        };
+      } catch { return fallback; }
+    }
+
+    function savePrefs() {
+      try { localStorage.setItem('phoenix.prefs', JSON.stringify({ side: human, time: moveTime })); } catch { }
+    }
+
+    // ------------------------------------------------------------------
+    // Human move input
+    // ------------------------------------------------------------------
+    function onMoveInput(event) {
+      switch (event.type) {
+        case INPUT_EVENT_TYPE.moveInputStarted: {
+          board.removeLegalMovesMarkers();
+          const moves = chess.moves({ square: event.squareFrom, verbose: true });
+          board.addLegalMovesMarkers(moves);
+          return moves.length > 0;
+        }
+        case INPUT_EVENT_TYPE.validateMoveInput: {
+          board.removeLegalMovesMarkers();
+          const candidates = chess.moves({ square: event.squareFrom, verbose: true })
+            .filter(m => m.to === event.squareTo);
+          if (!candidates.length) return false;
+          const from = event.squareFrom;
+          const to = event.squareTo;
+          if (candidates[0].promotion) {
+            board.showPromotionDialog(to, human, result => {
+              if (result.type === PROMOTION_DIALOG_RESULT_TYPE.pieceSelected) {
+                chess.move({ from, to, promotion: result.piece.charAt(1) });
+                afterHumanMove();
+              } else {
+                board.setPosition(chess.fen(), true);
+                enableInput();
+              }
+            });
+            return true;
+          }
+          chess.move({ from, to });
+          // Wait for the board to finish its own move animation before resyncing.
+          board.state.moveInputProcess.then(afterHumanMove);
+          return true;
+        }
+        case INPUT_EVENT_TYPE.moveInputFinished:
+          if (event.legalMove) board.disableMoveInput();
+          return;
+        case INPUT_EVENT_TYPE.moveInputCanceled:
+          board.removeLegalMovesMarkers();
+          return;
+      }
+    }
+
+    function enableInput() {
+      if (board.isMoveInputEnabled()) return;
+      if (chess.isGameOver() || chess.turn() !== human || thinking) return;
+      board.enableMoveInput(onMoveInput, human);
+    }
+
+    function afterHumanMove() {
+      // Castling, en passant and promotion move more than the dragged piece.
+      board.setPosition(chess.fen(), true);
+      render();
+      engineTurn();
+    }
+
+    // ------------------------------------------------------------------
+    // Engine turn
+    // ------------------------------------------------------------------
+    async function engineTurn() {
+      if (chess.isGameOver() || chess.turn() === human || thinking || engineFailed) return;
+      thinking = true;
+      searchTurn = chess.turn();
+      searchFen = chess.fen();
+      render();
+      let uci;
+      try {
+        uci = await engine.go(searchFen, moveTime);
+      } catch (err) {
+        thinking = false;
+        if (err instanceof CancelledError) return;
+        engineFailed = true;
+        showEngineError(err);
+        render();
+        return;
+      }
+      thinking = false;
+      if (chess.fen() !== searchFen) return; // position changed under us
+      if (uci) {
+        try {
+          chess.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] });
+        } catch {
+          showError(`Phoenix returned an illegal move (${uci}).`);
+        }
+        board.setPosition(chess.fen(), true);
+      }
+      render();
+      enableInput();
+    }
+
+    function onEngineInfo(info) {
+      const flip = searchTurn === 'b' ? -1 : 1;
+      lastScore = info.score.mate !== undefined ? { mate: info.score.mate * flip } : { cp: info.score.cp * flip };
+      $('s-depth').textContent = info.seldepth ? `${info.depth}/${info.seldepth}` : info.depth;
+      $('s-nodes').textContent = formatNodes(info.nodes);
+      $('s-pv').innerHTML = info.pv.length ? `<b>Line:</b> ${pvToSan(searchFen, info.pv)}` : '';
+      renderEval();
+    }
+
+    function pvToSan(fen, pv) {
+      const c = new Chess(fen);
+      const out = [];
+      for (const uci of pv.slice(0, 10)) {
+        let m;
+        try { m = c.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] }); } catch { break; }
+        const [, , , , , full] = m.before.split(' ');
+        if (m.color === 'w') out.push(`${full}. ${m.san}`);
+        else out.push(out.length ? m.san : `${full}… ${m.san}`);
+      }
+      return out.join(' ');
+    }
+
+    function formatNodes(n) {
+      if (n == null) return '—';
+      if (n >= 1e6) return `${(n / 1e6).toFixed(1)}M`;
+      if (n >= 1e3) return `${(n / 1e3).toFixed(0)}k`;
+      return String(n);
+    }
+
+    // ------------------------------------------------------------------
+    // Rendering
+    // ------------------------------------------------------------------
+    function render() {
+      renderStatus();
+      renderMarkers();
+      renderMoves();
+      renderEval();
+      $('undo').disabled = !chess.history({ verbose: true }).some(m => m.color === human);
+    }
+
+    function setStatus(text, kind) {
+      $('status-text').textContent = text;
+      $('status').className = `status ${kind || ''}`;
+    }
+
+    function renderStatus() {
+      if (chess.isCheckmate()) {
+        setStatus(chess.turn() === human ? 'Checkmate. Phoenix wins.' : 'Checkmate. You win!', 'over');
+      } else if (chess.isStalemate()) {
+        setStatus('Draw by stalemate.', 'over');
+      } else if (chess.isThreefoldRepetition()) {
+        setStatus('Draw by threefold repetition.', 'over');
+      } else if (chess.isInsufficientMaterial()) {
+        setStatus('Draw by insufficient material.', 'over');
+      } else if (chess.isDraw()) {
+        setStatus('Draw by the fifty-move rule.', 'over');
+      } else if (engineFailed) {
+        setStatus('Engine unavailable', 'error');
+      } else if (thinking) {
+        setStatus('Phoenix is thinking…', 'thinking');
+      } else if (chess.turn() === human) {
+        setStatus(chess.inCheck() ? 'Your move (check!)' : 'Your move');
+      } else {
+        setStatus('Loading engine…', 'thinking');
+      }
+    }
+
+    function renderMarkers() {
+      board.removeMarkers(MARK_LAST);
+      board.removeMarkers(MARK_CHECK);
+      const hist = chess.history({ verbose: true });
+      const last = hist[hist.length - 1];
+      if (last) {
+        board.addMarker(MARK_LAST, last.from);
+        board.addMarker(MARK_LAST, last.to);
+      }
+      if (chess.inCheck()) {
+        const king = chess.board().flat().find(p => p && p.type === 'k' && p.color === chess.turn());
+        if (king) board.addMarker(MARK_CHECK, king.square);
+      }
+    }
+
+    function renderMoves() {
+      const sans = chess.history();
+      $('moves-empty').classList.toggle('hidden', sans.length > 0);
+      const list = $('moves');
+      list.classList.toggle('hidden', sans.length === 0);
+      let html = '';
+      for (let i = 0; i < sans.length; i += 2) {
+        const cls = j => (j === sans.length - 1 ? ' class="last"' : '');
+        html += `<span class="n">${i / 2 + 1}.</span><span${cls(i)}>${sans[i]}</span>`
+          + `<span${cls(i + 1)}>${sans[i + 1] || ''}</span>`;
+      }
+      list.innerHTML = html;
+      list.scrollTop = list.scrollHeight;
+    }
+
+    function renderEval() {
+      let pct = 50;
+      let label = '—';
+      if (chess.isCheckmate()) {
+        pct = chess.turn() === 'w' ? 0 : 100;
+        label = chess.turn() === 'w' ? '0-1' : '1-0';
+      } else if (chess.isDraw()) {
+        label = '½-½';
+      } else if (lastScore && lastScore.mate !== undefined) {
+        pct = lastScore.mate > 0 ? 100 : 0;
+        label = `#${lastScore.mate}`;
+      } else if (lastScore) {
+        // Squash centipawns into the bar; keep a sliver of both colours visible.
+        const cp = lastScore.cp;
+        pct = Math.max(3, Math.min(97, 100 / (1 + Math.exp(-0.004 * cp))));
+        label = `${cp > 0 ? '+' : cp < 0 ? '−' : ''}${(Math.abs(cp) / 100).toFixed(2)}`;
+      }
+      $('eval-fill').style.height = `${pct}%`;
+      $('eval-bar').classList.toggle('flipped', board.getOrientation() === COLOR.black);
+      $('eval-bar').setAttribute('aria-label', `Evaluation ${label} (White's view)`);
+      $('s-eval').textContent = label;
+    }
+
+    function showError(msg) {
+      $('err').textContent = msg;
+      $('err').classList.toggle('hidden', !msg);
+    }
+
+    function showEngineError(err) {
+      console.error(err);
+      $('err').innerHTML = 'Couldn\'t load the engine. Expected <code>assets/phoenix/phoenix.js</code> and '
+        + '<code>phoenix.wasm</code>. Add <code>?engine=random</code> to the URL to try the board with a '
+        + 'random mover.';
+      $('err').classList.remove('hidden');
+    }
+
+    // ------------------------------------------------------------------
+    // Controls
+    // ------------------------------------------------------------------
+    function newGame() {
+      engine.cancel();
+      thinking = false;
+      chess.reset();
+      lastScore = null;
+      engine.newGame();
+      board.disableMoveInput();
+      ['s-depth', 's-nodes'].forEach(id => { $(id).textContent = '—'; });
+      $('s-pv').textContent = '';
+      if (!engineFailed) showError('');
+      board.setOrientation(human, false);
+      board.setPosition(chess.fen(), true);
+      render();
+      enableInput();
+      engineTurn();
+    }
+
+    function undo() {
+      if (thinking) {
+        engine.cancel();
+        thinking = false;
+        chess.undo();
+      } else {
+        if (!chess.undo()) return;
+        if (chess.turn() !== human) chess.undo();
+      }
+      board.disableMoveInput();
+      board.setPosition(chess.fen(), true);
+      render();
+      enableInput();
+      engineTurn();
+    }
+
+    $('new').addEventListener('click', newGame);
+    $('undo').addEventListener('click', undo);
+    $('flip').addEventListener('click', async () => {
+      await board.setOrientation(board.getOrientation() === COLOR.white ? COLOR.black : COLOR.white, true);
+      renderEval();
+    });
+    document.querySelectorAll('input[name="side"]').forEach(el => el.addEventListener('change', () => {
+      human = el.value;
+      savePrefs();
+      newGame();
+    }));
+    document.querySelectorAll('input[name="time"]').forEach(el => el.addEventListener('change', () => {
+      moveTime = Number(el.value);
+      savePrefs();
+    }));
+    $('copy-pgn').addEventListener('click', async () => {
+      const btn = $('copy-pgn');
+      chess.setHeader('White', human === 'w' ? 'You' : 'Phoenix');
+      chess.setHeader('Black', human === 'b' ? 'You' : 'Phoenix');
+      try {
+        await navigator.clipboard.writeText(chess.pgn());
+        btn.lastChild.textContent = 'Copied';
+      } catch {
+        btn.lastChild.textContent = 'Copy failed';
+      }
+      setTimeout(() => { btn.lastChild.textContent = 'Copy PGN'; }, 1500);
+    });
+
+    engine.ready.then(() => { if (!thinking) render(); }, err => {
+      engineFailed = true;
+      showEngineError(err);
+      render();
+    });
+
+    render();
+    enableInput();
+    engineTurn();
+  </script>
+</body>
+
+</html>
