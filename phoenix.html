@@ -10,6 +10,10 @@
     content="Play chess against Phoenix, a C++ bitboard chess engine compiled to WebAssembly and running in your browser.">
   <meta name="author" content="Winston Riggs">
 
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,300..500;1,6..72,300..500&display=swap">
   <link rel="stylesheet" href="styles/styles.css">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/cm-chessboard@8.15.3/assets/chessboard.css">
@@ -31,9 +35,23 @@
       --bad: #ff6b6b;
       --sq-light: #dfe9ef;
       --sq-dark: #6b93aa;
-      max-width: 1040px;
+      /* same column as the site header and the other pages */
+      max-width: var(--measure);
       margin: 0 auto;
-      padding: 24px 16px 80px;
+      padding: 64px 24px 80px;
+    }
+
+    .px h1.page-title {
+      font-size: clamp(44px, 7vw, 80px);
+      margin: 14px 0 0;
+    }
+
+    .px .page-head {
+      margin-bottom: 40px;
+    }
+
+    .px .page-lede a {
+      color: var(--brand);
     }
 
     .px h1 {
@@ -42,8 +60,11 @@
       color: var(--text-1);
     }
 
+    /* small uppercase label: keep it in the mono, not the serif headings use */
     .px h2 {
-      font-size: 13px;
+      font-family: var(--mono);
+      font-weight: 500;
+      font-size: 12px;
       letter-spacing: .06em;
       text-transform: uppercase;
       margin: 0 0 10px;
@@ -151,7 +172,7 @@
 
     .cm-chessboard.phoenix .coordinates .coordinate {
       font-size: 7px;
-      font-weight: 700;
+      font-weight: 500;
       cursor: default;
     }
 
@@ -184,7 +205,7 @@
       align-items: center;
       gap: 10px;
       font-size: 17px;
-      font-weight: 700;
+      font-weight: 500;
       color: var(--text-1);
       min-height: 28px;
     }
@@ -254,13 +275,13 @@
       letter-spacing: .06em;
       text-transform: uppercase;
       color: var(--text-2);
-      font-weight: 700;
+      font-weight: 500;
     }
 
     .px .stat .v {
       display: block;
       font-size: 17px;
-      font-weight: 700;
+      font-weight: 500;
       color: var(--text-1);
       font-variant-numeric: tabular-nums;
       white-space: nowrap;
@@ -338,7 +359,7 @@
     .px .seg input:checked+label {
       background: var(--brand-deep);
       color: var(--bg);
-      font-weight: 700;
+      font-weight: 500;
     }
 
     .px .seg input:focus-visible+label {
@@ -378,7 +399,7 @@
       background: var(--brand-deep);
       border-color: var(--brand-deep);
       color: var(--bg);
-      font-weight: 700;
+      font-weight: 500;
     }
 
     .px button:disabled {
@@ -433,7 +454,7 @@
         padding: 20px 16px 64px;
       }
 
-      .px h1 {
+      .px h1:not(.page-title) {
         font-size: 22px;
       }
 
@@ -453,27 +474,32 @@
   <header>
     <div class="header">
       <div class="logo">
-        <a href="index.html">
-          <span class="logo_text">> 01010111 01010010</span>
+        <a href="index.html" aria-label="Winston Riggs, home">
+          <span class="logo_text"><span class="tilde">~/</span>01010111 01010010</span>
           <span class="logo_cursor"></span>
         </a>
       </div>
       <input class="nav-toggle" type="checkbox" id="nav-toggle">
       <label class="nav-burger" for="nav-toggle" aria-label="Menu"></label>
-      <div class="navbar">
-        <a href="codeography.html">Codeography</a>
+      <nav class="navbar">
+        <a href="codeography.html" aria-current="page">Codeography</a>
         <a href="music.html">Music</a>
-        <a href="legal.html">Legal</a>
-      </div>
+        <a href="travel.html">Travel</a>
+      </nav>
     </div>
   </header>
   <main>
     <div class="px">
-      <h1>Phoenix Chess</h1>
-      <p class="lede">Play against Phoenix, my C++ bitboard engine (PVS alpha-beta, quiescence, transposition table,
-        null-move pruning, LMR). It's compiled to WebAssembly and runs entirely in your browser.
-        <a href="https://github.com/wriggs12/Phoenix-Chess-Engine" target="_blank" rel="noopener">Source on
-          GitHub</a>.</p>
+      <div class="page-head">
+        <p class="kicker rise" style="--i:0"><span class="star">✦</span>&nbsp; Codeography / play</p>
+        <h1 class="page-title rise" style="--i:1">Phoenix <em>chess engine</em></h1>
+        <p class="page-lede rise" style="--i:2">Play against Phoenix, my C++ bitboard engine (PVS alpha-beta,
+          quiescence, transposition table,
+          null-move pruning, LMR). It's compiled to WebAssembly and runs entirely in your browser.
+          <a href="https://github.com/wriggs12/Phoenix-Chess-Engine" target="_blank" rel="noopener">Source on
+            GitHub</a>.
+        </p>
+      </div>
 
       <div class="layout">
         <div class="board-wrap">
@@ -523,7 +549,8 @@
               <button class="primary" type="button" id="new"><i class="fa fa-refresh" aria-hidden="true"></i>New
                 game</button>
               <button type="button" id="undo"><i class="fa fa-undo" aria-hidden="true"></i>Undo</button>
-              <button type="button" id="flip"><i class="fa fa-exchange fa-rotate-90" aria-hidden="true"></i>Flip</button>
+              <button type="button" id="flip"><i class="fa fa-exchange fa-rotate-90"
+                  aria-hidden="true"></i>Flip</button>
             </div>
           </section>
 
@@ -574,7 +601,15 @@
 
       spawn() {
         this.pending = null;
-        this.worker = new Worker('scripts/phoenix-worker.js', { type: 'module' });
+        try {
+          this.worker = new Worker('scripts/phoenix-worker.js', { type: 'module' });
+        } catch (err) {
+          // Thrown synchronously, e.g. a SecurityError when the page is opened from file://.
+          this.worker = null;
+          this.ready = Promise.reject(err);
+          this.ready.catch(() => { });
+          return;
+        }
         this.ready = new Promise((resolve, reject) => {
           this.worker.onmessage = ({ data }) => {
             if (data.type === 'ready') resolve();
@@ -614,7 +649,7 @@
       }
 
       newGame() {
-        this.worker.postMessage({ type: 'newgame' });
+        this.worker?.postMessage({ type: 'newgame' });
       }
     }
 
@@ -906,6 +941,13 @@
 
     function showEngineError(err) {
       console.error(err);
+      if (location.protocol === 'file:') {
+        $('err').innerHTML = 'The engine can\'t start from a file opened directly on disk. Serve the site instead, '
+          + 'e.g. run <code>python3 -m http.server</code> in the site folder and open '
+          + '<code>http://localhost:8000/phoenix.html</code>.';
+        $('err').classList.remove('hidden');
+        return;
+      }
       $('err').innerHTML = 'Couldn\'t load the engine. Expected <code>assets/phoenix/phoenix.js</code> and '
         + '<code>phoenix.wasm</code>. Add <code>?engine=random</code> to the URL to try the board with a '
         + 'random mover.';

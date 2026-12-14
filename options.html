@@ -10,8 +10,11 @@
     content="Black-Scholes options pricer. Computes European call and put prices and the full set of Greeks.">
   <meta name="author" content="Winston Riggs">
 
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,300..500;1,6..72,300..500&display=swap">
   <link rel="stylesheet" href="styles/styles.css">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
   <link rel="icon" type="image/x-icon" href="assets/images/favicon.ico">
 
   <style>
@@ -23,11 +26,17 @@
       box-sizing: border-box;
     }
 
+    /* sit in the site's column so the left edge lines up with the header,
+       but keep the calculator itself to a comfortable width */
     .op {
       --bad: #ff6b6b;
-      max-width: 900px;
+      max-width: var(--measure);
       margin: 0 auto;
-      padding: 24px 16px 80px;
+      padding: 64px 24px 80px;
+    }
+
+    .op>* {
+      max-width: 640px;
     }
 
     .op h1 {
@@ -117,14 +126,21 @@
 
     /* call / put segmented toggle */
     .op .seg {
+      position: relative;
+      /* contains the hidden radios below */
       display: flex;
       border: 1px solid var(--border);
       border-radius: 8px;
       overflow: hidden;
     }
 
+    /* hidden but still focusable; sized to 1px so the general
+       `.op input { width: 100% }` rule can't stretch them off-screen */
     .op .seg input {
       position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
       opacity: 0;
       pointer-events: none;
     }
@@ -255,18 +271,18 @@
   <header>
     <div class="header">
       <div class="logo">
-        <a href="index.html">
-          <span class="logo_text">> 01010111 01010010</span>
+        <a href="index.html" aria-label="Winston Riggs, home">
+          <span class="logo_text"><span class="tilde">~/</span>01010111 01010010</span>
           <span class="logo_cursor"></span>
         </a>
       </div>
       <input class="nav-toggle" type="checkbox" id="nav-toggle">
       <label class="nav-burger" for="nav-toggle" aria-label="Menu"></label>
-      <div class="navbar">
-        <a href="codeography.html">Codeography</a>
+      <nav class="navbar">
+        <a href="codeography.html" aria-current="page">Codeography</a>
         <a href="music.html">Music</a>
-        <a href="legal.html">Legal</a>
-      </div>
+        <a href="travel.html">Travel</a>
+      </nav>
     </div>
   </header>
 

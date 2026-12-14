@@ -10,8 +10,11 @@
     content="Sleeper fantasy football waiver wire analyzer. Ranks free agents by blending projections with snap-share-weighted production.">
   <meta name="author" content="Winston Riggs">
 
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,300..500;1,6..72,300..500&display=swap">
   <link rel="stylesheet" href="styles/styles.css">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
   <link rel="icon" type="image/x-icon" href="assets/images/favicon.ico">
 
   <style>
@@ -127,10 +130,21 @@
     }
 
     @media (max-width: 576px) {
-      .ff { padding: 20px 12px 64px; }
-      .ff .row>div { flex-basis: 100%; }
-      .ff .row>button { width: 100%; }
-      .ff h1 { font-size: 22px; }
+      .ff {
+        padding: 20px 12px 64px;
+      }
+
+      .ff .row>div {
+        flex-basis: 100%;
+      }
+
+      .ff .row>button {
+        width: 100%;
+      }
+
+      .ff h1 {
+        font-size: 22px;
+      }
     }
 
     .ff .leagues {
@@ -415,7 +429,9 @@
     }
 
     @media (max-width: 576px) {
-      .ff .tradecols { grid-template-columns: 1fr; }
+      .ff .tradecols {
+        grid-template-columns: 1fr;
+      }
     }
 
     /* ---------- charts ----------------------------------------------------
@@ -503,8 +519,13 @@
     }
 
     @media (max-width: 576px) {
-      .ff .brow { grid-template-columns: minmax(0, 104px) 1fr; }
-      .ff .dbrow { grid-template-columns: minmax(0, 48px) 1fr; }
+      .ff .brow {
+        grid-template-columns: minmax(0, 104px) 1fr;
+      }
+
+      .ff .dbrow {
+        grid-template-columns: minmax(0, 48px) 1fr;
+      }
     }
 
     .ff .btrack {
@@ -734,18 +755,18 @@
   <header>
     <div class="header">
       <div class="logo">
-        <a href="index.html">
-          <span class="logo_text">> 01010111 01010010</span>
+        <a href="index.html" aria-label="Winston Riggs, home">
+          <span class="logo_text"><span class="tilde">~/</span>01010111 01010010</span>
           <span class="logo_cursor"></span>
         </a>
       </div>
       <input class="nav-toggle" type="checkbox" id="nav-toggle">
       <label class="nav-burger" for="nav-toggle" aria-label="Menu"></label>
-      <div class="navbar">
-        <a href="codeography.html">Codeography</a>
+      <nav class="navbar">
+        <a href="codeography.html" aria-current="page">Codeography</a>
         <a href="music.html">Music</a>
-        <a href="legal.html">Legal</a>
-      </div>
+        <a href="travel.html">Travel</a>
+      </nav>
     </div>
   </header>
 
@@ -803,7 +824,7 @@
   <script>
 
     const API = 'https://api.sleeper.app/v1';
-let TRADE = null;   // set by buildReport; drives the trade evaluator
+    let TRADE = null;   // set by buildReport; drives the trade evaluator
     const $ = id => document.getElementById(id);
     const show = id => ['s-user', 's-league', 's-report', 's-load']
       .forEach(s => $(s).classList.toggle('hidden', s !== id));
@@ -997,7 +1018,7 @@ let TRADE = null;   // set by buildReport; drives the trade evaluator
           }
           return total;
         };
-        
+
         // Who competes with whom for touches: receivers share targets, backs share carries.
         const GROUP = { WR: 'REC', TE: 'REC', RB: 'RUSH' };
         const usage = (w, id) => {
@@ -1111,8 +1132,10 @@ let TRADE = null;   // set by buildReport; drives the trade evaluator
           };
         }).filter(Boolean);
 
-        TRADE = { me, rosters, nameOf, view,
-                  slots: league.roster_positions.filter(p => p !== 'BN'), bestLineup };
+        TRADE = {
+          me, rosters, nameOf, view,
+          slots: league.roster_positions.filter(p => p !== 'BN'), bestLineup
+        };
         render(league, state, me, myTeam, droppable, freeAgents, leaks, bar, rosters, nameOf);
         progress(100, 'Done');
         show('s-report');
@@ -1127,140 +1150,140 @@ let TRADE = null;   // set by buildReport; drives the trade evaluator
     /* ---------- rendering ---------- */
     const giveSet = new Set(), getSet = new Set();
 
-function wireTrade() {
-  const teamSel = $('t-team');
-  if (!teamSel || !TRADE) return;
-  const { me, rosters, view, slots, bestLineup } = TRADE;
+    function wireTrade() {
+      const teamSel = $('t-team');
+      if (!teamSel || !TRADE) return;
+      const { me, rosters, view, slots, bestLineup } = TRADE;
 
-  const paintGet = () => {
-    const r = rosters.find(x => x.roster_id === +teamSel.value);
-    const list = (r.players || []).map(view).sort((a, b) => b.score - a.score);
-    $('t-get').innerHTML = list.map(p =>
-      `<button class="pick${getSet.has(p.pid) ? ' on' : ''}" type="button" data-pid="${p.pid}">` +
-      `${posCell(p)} ${nameCell(p)}<span class="num dim">${r1(p.score)}</span></button>`).join('');
-  };
+      const paintGet = () => {
+        const r = rosters.find(x => x.roster_id === +teamSel.value);
+        const list = (r.players || []).map(view).sort((a, b) => b.score - a.score);
+        $('t-get').innerHTML = list.map(p =>
+          `<button class="pick${getSet.has(p.pid) ? ' on' : ''}" type="button" data-pid="${p.pid}">` +
+          `${posCell(p)} ${nameCell(p)}<span class="num dim">${r1(p.score)}</span></button>`).join('');
+      };
 
-  const evaluate = () => {
-    const give = [...giveSet], get = [...getSet];
-    if (!give.length && !get.length) {
-      $('t-result').innerHTML =
-        '<p class="hint">Pick at least one player to see how the deal grades.</p>';
-      return;
-    }
-    const held = (me.players || []).filter(p => !giveSet.has(p));
-    const pool = ids => ids.map(view).map(p => ({ pos: p.pos, v: p.score }));
-    const before = bestLineup(pool(me.players || []), slots);
-    const after = bestLineup(pool([...held, ...get]), slots);
-    const delta = after - before;
-    // the lineup number ignores anyone who is not starting, so track raw swing too
-    const depth = get.map(view).reduce((a, p) => a + p.score, 0)
-                - give.map(view).reduce((a, p) => a + p.score, 0);
-    const thin = Math.abs(delta) < 1 && depth < -2;
-    const v = thin ? ['warn', 'Starters unchanged, but you lose depth']
-      : delta >= 3 ? ['good', 'Accept — clear lineup gain']
-      : delta >= 1 ? ['good', 'Slight gain']
-      : delta > -1 ? ['dim', 'Roughly even']
-      : delta > -3 ? ['warn', 'Slight loss']
-      : ['bad', 'Decline — costs you starting points'];
-    // Tiles rather than a table: five columns cannot fit a phone, and a
-    // one-row table only ever scrolled or overflowed. These reflow instead.
-    const tile = (k, val, cls = '') =>
-      `<div class="tstat"><span class="k">${k}</span>` +
-      `<span class="v ${cls}">${val}</span></div>`;
-    $('t-result').innerHTML =
-      `<div class="tstats">` +
-      tile('Lineup now', r1(before)) +
-      tile('After', r1(after)) +
-      tile('Lineup', `${delta >= 0 ? '+' : ''}${delta.toFixed(1)}`, v[0]) +
-      tile('Depth', `${depth >= 0 ? '+' : ''}${depth.toFixed(1)}`, depth < -2 ? 'warn' : 'dim') +
-      `</div>` +
-      chartDelta([
-        { k: 'Lineup', v: delta, note: 'change to your best starting lineup' },
-        { k: 'Depth', v: depth, note: 'raw value swing, starters or not' }
-      ]) +
-      `<p class="tverdict ${v[0]}">${v[1]}</p>` +
-      (thin ? `<div class="note"><b>Lineup</b> counts only players who crack your best
+      const evaluate = () => {
+        const give = [...giveSet], get = [...getSet];
+        if (!give.length && !get.length) {
+          $('t-result').innerHTML =
+            '<p class="hint">Pick at least one player to see how the deal grades.</p>';
+          return;
+        }
+        const held = (me.players || []).filter(p => !giveSet.has(p));
+        const pool = ids => ids.map(view).map(p => ({ pos: p.pos, v: p.score }));
+        const before = bestLineup(pool(me.players || []), slots);
+        const after = bestLineup(pool([...held, ...get]), slots);
+        const delta = after - before;
+        // the lineup number ignores anyone who is not starting, so track raw swing too
+        const depth = get.map(view).reduce((a, p) => a + p.score, 0)
+          - give.map(view).reduce((a, p) => a + p.score, 0);
+        const thin = Math.abs(delta) < 1 && depth < -2;
+        const v = thin ? ['warn', 'Starters unchanged, but you lose depth']
+          : delta >= 3 ? ['good', 'Accept — clear lineup gain']
+            : delta >= 1 ? ['good', 'Slight gain']
+              : delta > -1 ? ['dim', 'Roughly even']
+                : delta > -3 ? ['warn', 'Slight loss']
+                  : ['bad', 'Decline — costs you starting points'];
+        // Tiles rather than a table: five columns cannot fit a phone, and a
+        // one-row table only ever scrolled or overflowed. These reflow instead.
+        const tile = (k, val, cls = '') =>
+          `<div class="tstat"><span class="k">${k}</span>` +
+          `<span class="v ${cls}">${val}</span></div>`;
+        $('t-result').innerHTML =
+          `<div class="tstats">` +
+          tile('Lineup now', r1(before)) +
+          tile('After', r1(after)) +
+          tile('Lineup', `${delta >= 0 ? '+' : ''}${delta.toFixed(1)}`, v[0]) +
+          tile('Depth', `${depth >= 0 ? '+' : ''}${depth.toFixed(1)}`, depth < -2 ? 'warn' : 'dim') +
+          `</div>` +
+          chartDelta([
+            { k: 'Lineup', v: delta, note: 'change to your best starting lineup' },
+            { k: 'Depth', v: depth, note: 'raw value swing, starters or not' }
+          ]) +
+          `<p class="tverdict ${v[0]}">${v[1]}</p>` +
+          (thin ? `<div class="note"><b>Lineup</b> counts only players who crack your best
         starting lineup, so this reads flat — but you would be ${r1(-depth)} points of
         bench value thinner for injuries and byes.</div>` : '');
-  };
+      };
 
-  const toggle = (box, set) => box.addEventListener('click', e => {
-    const b = e.target.closest('.pick');
-    if (!b) return;
-    const id = b.dataset.pid;
-    set.has(id) ? set.delete(id) : set.add(id);
-    b.classList.toggle('on', set.has(id));
-    evaluate();
-  });
-  toggle($('t-give'), giveSet);
-  toggle($('t-get'), getSet);
-  // A trade is with one team. Without this, picks from a previously selected
-  // team stay in getSet -- invisible in the list, but still counted in the grade.
-  teamSel.addEventListener('change', () => { getSet.clear(); paintGet(); evaluate(); });
-  paintGet();
-  evaluate();
-}
+      const toggle = (box, set) => box.addEventListener('click', e => {
+        const b = e.target.closest('.pick');
+        if (!b) return;
+        const id = b.dataset.pid;
+        set.has(id) ? set.delete(id) : set.add(id);
+        b.classList.toggle('on', set.has(id));
+        evaluate();
+      });
+      toggle($('t-give'), giveSet);
+      toggle($('t-get'), getSet);
+      // A trade is with one team. Without this, picks from a previously selected
+      // team stay in getSet -- invisible in the list, but still counted in the grade.
+      teamSel.addEventListener('change', () => { getSet.clear(); paintGet(); evaluate(); });
+      paintGet();
+      evaluate();
+    }
 
-/* ---------- charts ----------
-   Forms picked by the data's job (see the report for which):
-   - weekly scored vs best possible -> dumbbell, one hue / two ordinal steps
-   - roster value                   -> horizontal bars, emphasis (starter vs bench)
-   - trade deltas                   -> diverging bars around a zero baseline
-   Every chart sits beside the table that carries the same numbers, so the
-   hover layer enhances and never gates. ------------------------------- */
+    /* ---------- charts ----------
+       Forms picked by the data's job (see the report for which):
+       - weekly scored vs best possible -> dumbbell, one hue / two ordinal steps
+       - roster value                   -> horizontal bars, emphasis (starter vs bench)
+       - trade deltas                   -> diverging bars around a zero baseline
+       Every chart sits beside the table that carries the same numbers, so the
+       hover layer enhances and never gates. ------------------------------- */
 
-// Tooltip text comes from API data, so it is written with textContent only.
-let TIPEL = null;
-function showTip(el, x, y) {
-  if (!TIPEL) {
-    TIPEL = document.createElement('div');
-    TIPEL.className = 'tip';
-    document.querySelector('.ff').appendChild(TIPEL);
-  }
-  TIPEL.textContent = '';
-  const v = document.createElement('b');
-  v.textContent = el.dataset.tipValue || '';
-  const k = document.createElement('div');
-  k.textContent = el.dataset.tip || '';
-  TIPEL.append(k, v);
-  if (el.dataset.tipExtra) {
-    const e = document.createElement('div');
-    e.textContent = el.dataset.tipExtra;
-    TIPEL.appendChild(e);
-  }
-  TIPEL.style.display = 'block';
-  const w = TIPEL.offsetWidth, h = TIPEL.offsetHeight;
-  TIPEL.style.left = Math.max(6, Math.min(x + 14, innerWidth - w - 6)) + 'px';
-  TIPEL.style.top = Math.max(6, y - h - 10) + 'px';
-}
-function hideTip() { if (TIPEL) TIPEL.style.display = 'none'; }
+    // Tooltip text comes from API data, so it is written with textContent only.
+    let TIPEL = null;
+    function showTip(el, x, y) {
+      if (!TIPEL) {
+        TIPEL = document.createElement('div');
+        TIPEL.className = 'tip';
+        document.querySelector('.ff').appendChild(TIPEL);
+      }
+      TIPEL.textContent = '';
+      const v = document.createElement('b');
+      v.textContent = el.dataset.tipValue || '';
+      const k = document.createElement('div');
+      k.textContent = el.dataset.tip || '';
+      TIPEL.append(k, v);
+      if (el.dataset.tipExtra) {
+        const e = document.createElement('div');
+        e.textContent = el.dataset.tipExtra;
+        TIPEL.appendChild(e);
+      }
+      TIPEL.style.display = 'block';
+      const w = TIPEL.offsetWidth, h = TIPEL.offsetHeight;
+      TIPEL.style.left = Math.max(6, Math.min(x + 14, innerWidth - w - 6)) + 'px';
+      TIPEL.style.top = Math.max(6, y - h - 10) + 'px';
+    }
+    function hideTip() { if (TIPEL) TIPEL.style.display = 'none'; }
 
-function wireTips(root) {
-  if (!root) return;
-  root.addEventListener('pointermove', e => {
-    const m = e.target.closest('[data-tip]');
-    m ? showTip(m, e.clientX, e.clientY) : hideTip();
-  });
-  root.addEventListener('pointerleave', hideTip);
-  root.addEventListener('focusin', e => {
-    const m = e.target.closest('[data-tip]');
-    if (!m) return;
-    const b = m.getBoundingClientRect();
-    showTip(m, b.left + b.width / 2, b.top);
-  });
-  root.addEventListener('focusout', hideTip);
-}
+    function wireTips(root) {
+      if (!root) return;
+      root.addEventListener('pointermove', e => {
+        const m = e.target.closest('[data-tip]');
+        m ? showTip(m, e.clientX, e.clientY) : hideTip();
+      });
+      root.addEventListener('pointerleave', hideTip);
+      root.addEventListener('focusin', e => {
+        const m = e.target.closest('[data-tip]');
+        if (!m) return;
+        const b = m.getBoundingClientRect();
+        showTip(m, b.left + b.width / 2, b.top);
+      });
+      root.addEventListener('focusout', hideTip);
+    }
 
-// Weekly: what you scored vs the best your roster could have scored.
-function chartWeekly(leaks) {
-  if (leaks.length < 1) return '';
-  // Headroom so the right-hand dot never reaches the edge: its value label rides
-  // just outside the mark, and a clipped label is worse than no label at all.
-  const max = Math.max(...leaks.map(l => l.best)) * 1.3;
-  const pct = v => (v / max * 100);
-  const rows = leaks.map(l => {
-    const a = pct(l.actual), b = pct(l.best);
-    return `<div class="dbrow">
+    // Weekly: what you scored vs the best your roster could have scored.
+    function chartWeekly(leaks) {
+      if (leaks.length < 1) return '';
+      // Headroom so the right-hand dot never reaches the edge: its value label rides
+      // just outside the mark, and a clipped label is worse than no label at all.
+      const max = Math.max(...leaks.map(l => l.best)) * 1.3;
+      const pct = v => (v / max * 100);
+      const rows = leaks.map(l => {
+        const a = pct(l.actual), b = pct(l.best);
+        return `<div class="dbrow">
       <span class="bname">Week ${l.w}</span>
       <div class="dbtrack">
         <span class="dbline" style="left:${a}%;width:${Math.max(0, b - a)}%"></span>
@@ -1272,8 +1295,8 @@ function chartWeekly(leaks) {
         <span class="dblab" style="left:calc(${b}% + 10px)">${r1(l.best)}</span>
       </div>
     </div>`;
-  }).join('');
-  return `<div class="chart">
+      }).join('');
+      return `<div class="chart">
     <div class="legend">
       <span><i class="key" style="background:var(--c-mark)"></i>Scored</span>
       <span><i class="key" style="background:var(--c-mark-2)"></i>Best possible lineup</span>
@@ -1281,26 +1304,26 @@ function chartWeekly(leaks) {
     ${rows}
     <div class="axis"><span>0</span><span>${r1(max)} pts</span></div>
   </div>`;
-}
+    }
 
-// "Christian McCaffrey" needs 137px, which no phone can spare beside a bar.
-// Chart axes abbreviate; the tooltip and the table below keep the full name.
-const shortName = n => {
-  const parts = String(n || '').trim().split(/\s+/);
-  return parts.length < 2 ? (n || '') : `${parts[0][0]}. ${parts.slice(1).join(' ')}`;
-};
+    // "Christian McCaffrey" needs 137px, which no phone can spare beside a bar.
+    // Chart axes abbreviate; the tooltip and the table below keep the full name.
+    const shortName = n => {
+      const parts = String(n || '').trim().split(/\s+/);
+      return parts.length < 2 ? (n || '') : `${parts[0][0]}. ${parts.slice(1).join(' ')}`;
+    };
 
-// Roster value, emphasis form: the question is whether your best are starting.
-function chartRoster(players, starterSet) {
-  const list = players.filter(p => p.score > 0);
-  if (!list.length) return '';
-  const max = Math.max(...list.map(p => p.score));
-  // Label selectively: the best player, and the best one sitting on the bench --
-  // that pair is the whole question. The table underneath carries every value.
-  const topBench = list.filter(p => !starterSet.has(p.pid))[0];
-  const rows = list.map(p => {
-    const on = starterSet.has(p.pid);
-    return `<div class="brow">
+    // Roster value, emphasis form: the question is whether your best are starting.
+    function chartRoster(players, starterSet) {
+      const list = players.filter(p => p.score > 0);
+      if (!list.length) return '';
+      const max = Math.max(...list.map(p => p.score));
+      // Label selectively: the best player, and the best one sitting on the bench --
+      // that pair is the whole question. The table underneath carries every value.
+      const topBench = list.filter(p => !starterSet.has(p.pid))[0];
+      const rows = list.map(p => {
+        const on = starterSet.has(p.pid);
+        return `<div class="brow">
       <span class="bname">${esc(shortName(p.name))}</span>
       <div class="btrack">
         <div class="vbar${on ? ' on' : ''}" tabindex="0" style="width:${p.score / max * 100}%"
@@ -1309,14 +1332,14 @@ function chartRoster(players, starterSet) {
           data-tip-extra="proj ${r1(p.ros)} · actual ${r1(p.actAvg)}"></div>
       </div>
     </div>`;
-  }).join('');
-  // The two numbers worth calling out ride in a caption rather than as labels on
-  // the marks: a tip label on a proportional bar has nowhere safe to sit at
-  // narrow widths, and every value is in the table directly below.
-  const callout = `<p class="callout">Best: <b>${esc(list[0].name)} ${r1(list[0].score)}</b>`
-    + (topBench ? ` · best on your bench: <b>${esc(topBench.name)} ${r1(topBench.score)}</b>` : '')
-    + `</p>`;
-  return `<div class="chart plot">
+      }).join('');
+      // The two numbers worth calling out ride in a caption rather than as labels on
+      // the marks: a tip label on a proportional bar has nowhere safe to sit at
+      // narrow widths, and every value is in the table directly below.
+      const callout = `<p class="callout">Best: <b>${esc(list[0].name)} ${r1(list[0].score)}</b>`
+        + (topBench ? ` · best on your bench: <b>${esc(topBench.name)} ${r1(topBench.score)}</b>` : '')
+        + `</p>`;
+      return `<div class="chart plot">
     <div class="legend">
       <span><i class="key rect" style="background:var(--c-mark)"></i>Starting</span>
       <span><i class="key rect" style="background:var(--c-mute)"></i>Bench</span>
@@ -1324,15 +1347,15 @@ function chartRoster(players, starterSet) {
     ${callout}
     ${rows}
   </div>`;
-}
+    }
 
-// Trade deltas: polarity around zero, so diverging.
-function chartDelta(rows) {
-  const max = Math.max(1, ...rows.map(r => Math.abs(r.v)));
-  const body = rows.map(r => {
-    const w = Math.abs(r.v) / max * 50;
-    const pos = r.v >= 0;
-    return `<div class="dvrow">
+    // Trade deltas: polarity around zero, so diverging.
+    function chartDelta(rows) {
+      const max = Math.max(1, ...rows.map(r => Math.abs(r.v)));
+      const body = rows.map(r => {
+        const w = Math.abs(r.v) / max * 50;
+        const pos = r.v >= 0;
+        return `<div class="dvrow">
       <span class="bname">${esc(r.k)}</span>
       <div class="dvtrack">
         <span class="dvzero"></span>
@@ -1343,11 +1366,11 @@ function chartDelta(rows) {
       </div>
       <span class="bval">${r.v >= 0 ? '+' : ''}${r.v.toFixed(1)}</span>
     </div>`;
-  }).join('');
-  return `<div class="chart">${body}</div>`;
-}
+      }).join('');
+      return `<div class="chart">${body}</div>`;
+    }
 
-const posCell = p => `<span class="pos ${p.pos}">${p.pos}</span>`;
+    const posCell = p => `<span class="pos ${p.pos}">${p.pos}</span>`;
     const injTag = p => p.inj ? ` <span class="tag ${/Out|IR|Doubtful/i.test(p.inj) ? 'bad' : 'warn'}">${esc(p.inj)}</span>` : '';
     const nameCell = p => `<span class="nm">${esc(p.name)}</span>
   <span class="dim"> ${esc(p.team || '')}</span>${injTag(p)}`;
@@ -1358,7 +1381,7 @@ const posCell = p => `<span class="pos ${p.pos}">${p.pos}</span>`;
     }
 
     function render(league, state, me, myTeam, droppable, fas, leaks, bar, rosters, nameOf) {
-  const leakTotal = leaks.reduce((a, l) => a + (l.best - l.actual), 0);
+      const leakTotal = leaks.reduce((a, l) => a + (l.best - l.actual), 0);
       const s = me.settings;
       $('rtitle').textContent = league.name;
       $('rmeta').innerHTML = `Week ${state.week} · ${s.wins}-${s.losses}` +
@@ -1370,8 +1393,7 @@ const posCell = p => `<span class="pos ${p.pos}">${p.pos}</span>`;
       const leadKpis = `<div class="tstats">
     <div class="tstat"><span class="k">Record</span><span class="v">${s.wins}-${s.losses}</span></div>
     <div class="tstat"><span class="k">Points for</span><span class="v">${s.fpts}.${s.fpts_decimal || 0}</span></div>
-    <div class="tstat"><span class="k">Left on bench</span><span class="v ${
-      leakTotal > 15 ? 'bad' : leakTotal > 6 ? 'warn' : 'dim'}">${r1(leakTotal)}</span></div>
+    <div class="tstat"><span class="k">Left on bench</span><span class="v ${leakTotal > 15 ? 'bad' : leakTotal > 6 ? 'warn' : 'dim'}">${r1(leakTotal)}</span></div>
     <div class="tstat"><span class="k">Best available</span><span class="v">${r1(fas[0]?.score || 0)}</span></div>
   </div>`;
 
@@ -1396,14 +1418,13 @@ const posCell = p => `<span class="pos ${p.pos}">${p.pos}</span>`;
           <div class="tradecols">
             <div>
               <label>You give</label>
-              <div class="picklist" id="t-give">${
-                myTeam.map(pickRow).join('')}</div>
+              <div class="picklist" id="t-give">${myTeam.map(pickRow).join('')}</div>
             </div>
             <div>
               <label for="t-team">You get from</label>
               <select id="t-team">${others.map(r =>
-                `<option value="${r.roster_id}">${esc(nameOf[r.owner_id] || 'Roster ' + r.roster_id)}</option>`
-              ).join('')}</select>
+        `<option value="${r.roster_id}">${esc(nameOf[r.owner_id] || 'Roster ' + r.roster_id)}</option>`
+      ).join('')}</select>
               <div class="picklist" id="t-get"></div>
             </div>
           </div>
