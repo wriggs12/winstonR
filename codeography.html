@@ -8,97 +8,101 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="author" content="Winston Riggs">
 
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,300..500;1,6..72,300..500&display=swap">
   <link rel="stylesheet" href="styles/styles.css">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
   <link rel="icon" type="image/x-icon" href="assets/images/favicon.ico">
+
+  <script src="scripts/particles.js" defer></script>
 </head>
 
 <body>
+  <canvas id="particles-bg" aria-hidden="true"></canvas>
+
   <header>
     <div class="header">
       <div class="logo">
-        <a href="index.html">
-          <span class="logo_text">> 01010111 01010010</span>
+        <a href="index.html" aria-label="Winston Riggs, home">
+          <span class="logo_text"><span class="tilde">~/</span>01010111 01010010</span>
           <span class="logo_cursor"></span>
         </a>
       </div>
       <input class="nav-toggle" type="checkbox" id="nav-toggle">
       <label class="nav-burger" for="nav-toggle" aria-label="Menu"></label>
-      <div class="navbar">
-        <a href="codeography.html">Codeography</a>
+      <nav class="navbar">
+        <a href="codeography.html" aria-current="page">Codeography</a>
         <a href="music.html">Music</a>
-        <a href="legal.html">Legal</a>
-      </div>
+        <a href="travel.html">Travel</a>
+      </nav>
     </div>
   </header>
-  <main>
-    <section class="codeography-section">
-      <h2>Codeography</h2>
-      <div class="project-list">
 
-        <div class="project-card">
-          <div class="project-header">
-            <a href="" class="project-title">Automated Market Maker</a>
-            <div class="project-tags">
-              <span class="tag">C++</span>
-              <span class="tag">Finance</span>
-            </div>
-          </div>
-          <p class="project-blurb">A high-performance automated market maker implementing constant-product and
-            order-book hybrid liquidity models for prediction markets. Handles concurrent order flow with lock-free data
-            structures and sub-millisecond quote generation.</p>
+  <main class="page">
+    <div class="page-head">
+      <p class="kicker rise" style="--i:0"><span class="star">✦</span>&nbsp; Selected work</p>
+      <h1 class="page-title rise" style="--i:1">Codeo<em>graphy</em></h1>
+      <p class="page-lede rise" style="--i:2">A map of things I've built: some for work-adjacent curiosity, some
+        just because I wanted them to exist.</p>
+    </div>
+
+    <ol class="entries rise" style="--i:3">
+      <li class="entry">
+        <div class="entry-body">
+          <span class="entry-num"></span>
+          <span class="entry-title">Automated Market Maker</span>
+          <span class="entry-arrow entry-status">in progress</span>
+          <p class="entry-blurb">A high-performance automated market maker implementing constant-product and
+            order-book hybrid liquidity models for prediction markets. Handles concurrent order flow with lock-free
+            data structures and sub-millisecond quote generation.</p>
+          <div class="entry-meta"><span>C++</span><span>Finance</span></div>
         </div>
+      </li>
 
-        <div class="project-card">
-          <div class="project-header">
-            <a href="options.html" class="project-title">Options Pricer</a>
-            <div class="project-tags">
-              <span class="tag">Rust</span>
-              <span class="tag">Finance</span>
-            </div>
-          </div>
-          <p class="project-blurb">Browser-based options pricing engine supporting Black-Scholes and Monte Carlo models.
-            Computes call/put prices and full Greeks (delta, gamma, theta, vega, rho) in real time.</p>
-        </div>
+      <li class="entry">
+        <a href="options.html">
+          <span class="entry-num"></span>
+          <span class="entry-title">Options Pricer</span>
+          <span class="entry-arrow">→</span>
+          <p class="entry-blurb">Browser-based options pricing engine supporting Black-Scholes and Monte Carlo
+            models. Computes call/put prices and full Greeks (delta, gamma, theta, vega, rho) in real time.</p>
+          <div class="entry-meta"><span>Rust</span><span>Finance</span></div>
+        </a>
+      </li>
 
-        <div class="project-card">
-          <div class="project-header">
-            <a href="fantasy.html" class="project-title">Fantasy Waiver Wire</a>
-            <div class="project-tags">
-              <span class="tag">JavaScript</span>
-              <span class="tag">Sports Analytics</span>
-            </div>
-          </div>
-          <p class="project-blurb">Waiver wire analyzer for Sleeper fantasy football leagues. Ranks free agents by
+      <li class="entry">
+        <a href="fantasy.html">
+          <span class="entry-num"></span>
+          <span class="entry-title">Fantasy Waiver Wire</span>
+          <span class="entry-arrow">→</span>
+          <p class="entry-blurb">Waiver wire analyzer for Sleeper fantasy football leagues. Ranks free agents by
             blending projections with actual production, credited only above a 60% snap share so the model tracks
             earned roles instead of touchdown luck. Scores every stat line against the league's own scoring settings
             and flags points left on the bench.</p>
-        </div>
+          <div class="entry-meta"><span>JavaScript</span><span>Sports Analytics</span></div>
+        </a>
+      </li>
 
-        <div class="project-card">
-          <div class="project-header">
-            <a href="audio_graph.html" class="project-title">Song Graph</a>
-            <div class="project-tags">
-              <span class="tag">Three.js</span>
-              <span class="tag">Data Viz</span>
-            </div>
-          </div>
-          <p class="project-blurb">Interactive 3D graph of songs clustered by audio features. Nodes represent tracks,
-            edges encode similarity — navigate the space by dragging, zooming, and clicking clusters to explore the song
-            list.</p>
-        </div>
+      <li class="entry">
+        <a href="audio_graph.html">
+          <span class="entry-num"></span>
+          <span class="entry-title">Song Graph</span>
+          <span class="entry-arrow">→</span>
+          <p class="entry-blurb">Interactive 3D graph of songs clustered by audio features. Nodes represent tracks,
+            edges encode similarity. Navigate the space by dragging, zooming, and clicking clusters to explore the
+            song list.</p>
+          <div class="entry-meta"><span>Three.js</span><span>Data Viz</span></div>
+        </a>
+      </li>
 
-        <div class="project-card">
-          <div class="project-header">
-            <a href="travel.html" class="project-title">Travel Globe</a>
-          </div>
-          <p class="project-blurb">Interactive globe of the countries I've visited. Drag to spin, scroll to zoom, and
-            pick a country to fly to it — rendered on canvas with an orthographic projection of Natural Earth data.</p>
-        </div>
-
-      </div>
-    </section>
+    </ol>
   </main>
+
+  <footer class="site-footer">
+    <span>© 2026 Winston Riggs · Made in NYC</span>
+    <a href="https://github.com/wriggs12" target="_blank" rel="noopener">more on GitHub ↗</a>
+  </footer>
 </body>
 
 </html>

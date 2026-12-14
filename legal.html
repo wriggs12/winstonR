@@ -10,36 +10,44 @@
     content="Privacy policies and legal agreements for mobile applications published by Winston Riggs.">
   <meta name="author" content="Winston Riggs">
 
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,300..500;1,6..72,300..500&display=swap">
   <link rel="stylesheet" href="styles/styles.css">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
   <link rel="icon" type="image/x-icon" href="assets/images/favicon.ico">
 </head>
 
 <body>
+  <canvas id="particles-bg" aria-hidden="true"></canvas>
+
   <header>
     <div class="header">
       <div class="logo">
-        <a href="index.html">
-          <span class="logo_text">> 01010111 01010010</span>
+        <a href="index.html" aria-label="Winston Riggs, home">
+          <span class="logo_text"><span class="tilde">~/</span>01010111 01010010</span>
           <span class="logo_cursor"></span>
         </a>
       </div>
       <input class="nav-toggle" type="checkbox" id="nav-toggle">
       <label class="nav-burger" for="nav-toggle" aria-label="Menu"></label>
-      <div class="navbar">
+      <nav class="navbar">
         <a href="codeography.html">Codeography</a>
         <a href="music.html">Music</a>
-        <a href="legal.html">Legal</a>
-      </div>
+        <a href="travel.html">Travel</a>
+      </nav>
     </div>
   </header>
   <main>
-    <section class="legal-section">
-      <h2>Legal</h2>
-      <p class="legal-intro">Privacy policies and agreements for mobile applications published by Winston Riggs.</p>
+    <section class="page legal">
+      <div class="page-head">
+        <p class="kicker"><span class="star">✦</span>&nbsp; Fine print</p>
+        <h1 class="page-title">Legal</h1>
+        <p class="page-lede">Privacy policies and agreements for mobile applications published by Winston Riggs.</p>
+      </div>
 
       <nav class="legal-index" aria-label="Applications">
-        <a href="#sudoku-privacy">Sudoku &mdash; Privacy Policy</a>
+        <a class="arrow-link" href="#sudoku-privacy">Sudoku &mdash; Privacy Policy ↓</a>
       </nav>
 
       <article class="legal-doc" id="sudoku-privacy">
@@ -181,6 +189,13 @@
       </article>
     </section>
   </main>
+
+  <footer class="site-footer">
+    <span>© 2026 Winston Riggs · Made in NYC</span>
+    <a href="index.html">home</a>
+  </footer>
+
+  <script src="scripts/particles.js" defer></script>
 </body>
 
 </html>
